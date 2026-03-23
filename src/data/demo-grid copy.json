@@ -1,0 +1,33 @@
+{
+  "rows": [
+    {
+      "id": "row0",
+      "heightPx": 160,
+      "children": [
+        { "id": "item0", "type": "demo", "widthPercent": 33.33 },
+        {
+          "id": "col0",
+          "type": "column",
+          "widthPercent": 66.66,
+          "children": [
+            { "id": "item1", "type": "demo", "heightPx": 70 },
+            { "id": "item2", "type": "demo", "heightPx": 70 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "row1",
+      "heightPx": 120,
+      "children": [
+        { "id": "item3", "type": "demo", "widthPercent": 50 },
+        { "id": "item4", "type": "demo", "widthPercent": 50 }
+      ]
+    },
+    {
+      "id": "row2",
+      "heightPx": 80,
+      "children": []
+    }
+  ]
+}

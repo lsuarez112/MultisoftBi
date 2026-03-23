@@ -1,0 +1,738 @@
+/**
+ * Estilos globales de la aplicación.
+ *
+ * Estructura:
+ * 1. Imports y plugin Tailwind
+ * 2. Variables CSS (:root)
+ * 3. Tema Tailwind (@theme inline)
+ * 4. Base: bordes, ring, colores, sombras, radius, utilidades
+ * 5. Loader (pantalla de carga)
+ * 6. Utilidades (no-scrollbar)
+ *
+ * Clases custom y dónde se usan:
+ * - rounded-bubble, rounded-bubble-sm, etc.: Datasets, ColumnConfigModal, ComponentConfigForm, NewQueryModal, SqlEditorModal, QuerySelector, ConfirmDialog, TableWidget, sidebar, Login, Dashboard, ReportModal, etc.
+ * - table-compact: tablas compactas (menos padding en celdas)
+ * - widget-title, widget-subtitle, widget-content: widgets / tarjetas de gráficos
+ * - loader-overlay, loader-content, loader-svg, loader-title, loader-bar, loader-b1..b6: components/layout/Loader.tsx
+ * - no-scrollbar: ColumnConfigModal (cuerpo scrolleable), diálogos con contenido largo
+ * - PLACEHOLDER_TEXT: lib/ui-classes.ts (text-sm text-muted-foreground); usado en Datasets, SqlEditorModal para textos placeholder
+ */
+
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+/* ==========================================================================
+   Variables CSS (:root)
+   ========================================================================== */
+
+:root {
+  --background: oklch(0.9842 0.0034 247.8575);
+  --foreground: oklch(0.3211 0 0);
+  --card: oklch(1.0000 0 0);
+  --card-foreground: oklch(0.3211 0 0);
+  --popover: oklch(1.0000 0 0);
+  --popover-foreground: oklch(0.3211 0 0);
+  --primary: oklch(0.2856 0.0904 259.5262);
+  --primary-foreground: oklch(1.0000 0 0);
+  --secondary: oklch(0.9842 0.0034 247.8575);
+  --secondary-foreground: oklch(0.4455 0.0374 257.2808);
+  --muted: oklch(0.9846 0.0017 247.8389);
+  --muted-foreground: oklch(0.5510 0.0234 264.3637);
+  --accent: oklch(0.9514 0.0250 236.8242);
+  --accent-foreground: oklch(0.3791 0.1378 265.5222);
+  --destructive: oklch(0.6368 0.2078 25.3313);
+  --destructive-foreground: oklch(1.0000 0 0);
+  --border: oklch(0.9276 0.0058 264.5313);
+  --input: oklch(0.9276 0.0058 264.5313);
+  --ring: oklch(0.6231 0.1880 259.8145);
+  --chart-1: oklch(0.6231 0.1880 259.8145);
+  --chart-2: oklch(0.5461 0.2152 262.8809);
+  --chart-3: oklch(0.4882 0.2172 264.3763);
+  --chart-4: oklch(0.4244 0.1809 265.6377);
+  --chart-5: oklch(0.3791 0.1378 265.5222);
+  --sidebar: oklch(0.9846 0.0017 247.8389);
+  --sidebar-foreground: oklch(0.3211 0 0);
+  --sidebar-primary: oklch(0.6231 0.1880 259.8145);
+  --sidebar-primary-foreground: oklch(1.0000 0 0);
+  --sidebar-accent: oklch(0.9514 0.0250 236.8242);
+  --sidebar-accent-foreground: oklch(0.3791 0.1378 265.5222);
+  --sidebar-border: oklch(0.9276 0.0058 264.5313);
+  --sidebar-ring: oklch(0.6231 0.1880 259.8145);
+  --font-sans: Inter, sans-serif;
+  --font-serif: Source Serif 4, serif;
+  --font-mono: JetBrains Mono, monospace;
+  --radius: 0.375rem;
+
+  /* Radios estilo burbuja (rounded-bubble); usados en modales, botones, inputs, cards en toda la app */
+  --radius-bubble-sm: 0.75rem;
+  /* 12px */
+  --radius-bubble: 1rem;
+  /* 16px */
+  --radius-bubble-md: 1.25rem;
+  /* 20px */
+  --radius-bubble-lg: 1.5rem;
+  /* 24px */
+  --radius-bubble-xl: 2rem;
+  /* 32px */
+  --radius-bubble-2xl: 2.5rem;
+  /* 40px */
+
+  --shadow-x: 0;
+  --shadow-y: 1px;
+  --shadow-blur: 3px;
+  --shadow-spread: 0px;
+  --shadow-opacity: 0.1;
+  --shadow-color: oklch(0 0 0);
+  --shadow-2xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-xs: 0 1px 3px 0px hsl(0 0% 0% / 0.05);
+  --shadow-sm: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 1px 2px -1px hsl(0 0% 0% / 0.10);
+  --shadow-md: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 2px 4px -1px hsl(0 0% 0% / 0.10);
+  --shadow-lg: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 4px 6px -1px hsl(0 0% 0% / 0.10);
+  --shadow-xl: 0 1px 3px 0px hsl(0 0% 0% / 0.10), 0 8px 10px -1px hsl(0 0% 0% / 0.10);
+  --shadow-2xl: 0 1px 3px 0px hsl(0 0% 0% / 0.25);
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+  --shadow-offset-x: 0;
+  --shadow-offset-y: 1px;
+  --letter-spacing: 0em;
+
+  --tw-ease-linear: linear;
+  --tw-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --tw-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --tw-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: var(--tw-ease-in-out);
+  --ease-in: var(--tw-ease-in);
+  --ease-out: var(--tw-ease-out);
+  --ease-in-out: var(--tw-ease-in-out);
+}
+
+/* ==========================================================================
+   Tema Tailwind (@theme inline)
+   ========================================================================== */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --font-sans: Inter, sans-serif;
+  --font-mono: JetBrains Mono, monospace;
+  --font-serif: Source Serif 4, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --radius-bubble-sm: var(--radius-bubble-sm);
+  --radius-bubble: var(--radius-bubble);
+  --radius-bubble-md: var(--radius-bubble-md);
+  --radius-bubble-lg: var(--radius-bubble-lg);
+  --radius-bubble-xl: var(--radius-bubble-xl);
+  --radius-bubble-2xl: var(--radius-bubble-2xl);
+
+  --shadow-2xs: var(--shadow-2xs);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+  --shadow-2xl: var(--shadow-2xl);
+  --radius: 0.375rem;
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+  --tracking-normal: var(--tracking-normal);
+  --spacing: var(--spacing);
+  --letter-spacing: var(--letter-spacing);
+  --shadow-offset-y: var(--shadow-offset-y);
+  --shadow-offset-x: var(--shadow-offset-x);
+  --shadow-spread: var(--shadow-spread);
+  --shadow-blur: var(--shadow-blur);
+  --shadow-opacity: var(--shadow-opacity);
+  --color-shadow-color: var(--shadow-color);
+
+  --tw-ease-linear: linear;
+  --tw-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --tw-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --tw-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease: var(--tw-ease-in-out);
+  --ease-in: var(--tw-ease-in);
+  --ease-out: var(--tw-ease-out);
+  --ease-in-out: var(--tw-ease-in-out);
+
+  /* Paleta por defecto para gráficos (hasta 5 series). Usado en LineChartWidget, BarChartWidget, etc. */
+  --chart-1: #0B2856;
+  --chart-2: #16438C;
+  --chart-3: #2465D3;
+  --chart-4: #659BF0;
+  --chart-5: #C2D9FA;
+}
+
+/* ==========================================================================
+   Base: bordes, ring, colores, sombras, radius, fuentes, utilidades
+   Usado por: componentes UI (button, card, input, etc.) y páginas
+   ========================================================================== */
+
+@layer base {
+  * {
+    --tw-border-style: solid;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    letter-spacing: var(--tracking-normal);
+    font-family: var(--font-sans);
+  }
+
+  .border {
+    border-width: 1px;
+    border-style: solid;
+    border-color: var(--color-border);
+  }
+
+  .border-input {
+    border-color: var(--color-input);
+  }
+
+  .ring {
+    --tw-ring-offset-shadow: 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-shadow: 0 0 0 calc(var(--tw-ring-width) + var(--tw-ring-offset-width)) var(--tw-ring-color);
+    box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  }
+
+  .ring-ring {
+    --tw-ring-color: var(--color-ring);
+  }
+
+  .ring-1 {
+    --tw-ring-width: 1px;
+  }
+
+  .ring-2 {
+    --tw-ring-width: 2px;
+  }
+
+  .ring-offset-background {
+    --tw-ring-offset-color: var(--color-background);
+  }
+
+  .ring-offset-2 {
+    --tw-ring-offset-width: 2px;
+  }
+
+  .bg-background {
+    background-color: var(--color-background);
+  }
+
+  .bg-card {
+    background-color: var(--color-card);
+  }
+
+  .bg-primary {
+    background-color: var(--color-primary);
+  }
+
+  .bg-secondary {
+    background-color: var(--color-secondary);
+  }
+
+  .bg-destructive {
+    background-color: var(--color-destructive);
+  }
+
+  .bg-accent {
+    background-color: var(--color-accent);
+  }
+
+  .bg-muted {
+    background-color: var(--color-muted);
+  }
+
+  .bg-popover {
+    background-color: var(--color-popover);
+  }
+
+  .bg-border {
+    background-color: var(--color-border);
+  }
+
+  .bg-input {
+    background-color: var(--color-input);
+  }
+
+  .text-foreground {
+    color: var(--color-foreground);
+  }
+
+  .text-card-foreground {
+    color: var(--color-card-foreground);
+  }
+
+  .text-primary {
+    color: var(--color-primary);
+  }
+
+  .text-primary-foreground {
+    color: var(--color-primary-foreground);
+  }
+
+  .text-secondary {
+    color: var(--color-secondary);
+  }
+
+  .text-secondary-foreground {
+    color: var(--color-secondary-foreground);
+  }
+
+  .text-destructive {
+    color: var(--color-destructive);
+  }
+
+  .text-destructive-foreground {
+    color: var(--color-destructive-foreground);
+  }
+
+  .text-accent {
+    color: var(--color-accent);
+  }
+
+  .text-accent-foreground {
+    color: var(--color-accent-foreground);
+  }
+
+  .text-muted-foreground {
+    color: var(--color-muted-foreground);
+  }
+
+  .text-popover-foreground {
+    color: var(--color-popover-foreground);
+  }
+
+  .bg-sidebar {
+    background-color: var(--color-sidebar);
+  }
+
+  .text-sidebar-foreground {
+    color: var(--color-sidebar-foreground);
+  }
+
+  .bg-sidebar-accent {
+    background-color: var(--color-sidebar-accent);
+  }
+
+  .text-sidebar-accent-foreground {
+    color: var(--color-sidebar-accent-foreground);
+  }
+
+  .bg-sidebar-primary {
+    background-color: var(--color-sidebar-primary);
+  }
+
+  .text-sidebar-primary-foreground {
+    color: var(--color-sidebar-primary-foreground);
+  }
+
+  .border-sidebar-border {
+    border-color: var(--color-sidebar-border);
+  }
+
+  .ring-sidebar-ring {
+    --tw-ring-color: var(--color-sidebar-ring);
+  }
+
+  .shadow {
+    box-shadow: var(--shadow);
+  }
+
+  .shadow-sm {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .shadow-md {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  .shadow-xl {
+    box-shadow: var(--shadow-xl);
+  }
+
+  .shadow-2xl {
+    box-shadow: var(--shadow-2xl);
+  }
+
+  .rounded-md {
+    border-radius: var(--radius-md);
+  }
+
+  .rounded-lg {
+    border-radius: var(--radius-lg);
+  }
+
+  .rounded-xl {
+    border-radius: var(--radius-xl);
+  }
+
+  .rounded-full {
+    border-radius: 9999px;
+  }
+
+  /* Radios burbuja. Usado en: Datasets, ColumnConfigModal, ComponentConfigForm, NewQueryModal, SqlEditorModal, QuerySelector, ConfirmDialog, TableWidget, sidebar, Login, Dashboard, ReportModal, etc. */
+  .rounded-bubble-sm {
+    border-radius: var(--radius-bubble-sm) !important;
+  }
+
+  .rounded-bubble {
+    border-radius: var(--radius-bubble) !important;
+  }
+
+  .rounded-bubble-md {
+    border-radius: var(--radius-bubble-md) !important;
+  }
+
+  .rounded-bubble-lg {
+    border-radius: var(--radius-bubble-lg) !important;
+  }
+
+  .rounded-bubble-xl {
+    border-radius: var(--radius-bubble-xl) !important;
+  }
+
+  .rounded-bubble-2xl {
+    border-radius: var(--radius-bubble-2xl) !important;
+  }
+
+  /* Tabla compacta: menos padding en celdas. Aplicar con table-compact en <table>. */
+  .table-compact th {
+    height: 2rem;
+    padding: 0.25rem 0.5rem;
+  }
+
+  .table-compact td {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Tipografía widgets (título, subtítulo, contenido). Usado en widgets de gráficos/tarjetas. */
+  .widget-title {
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.025em;
+  }
+
+  .widget-subtitle {
+    font-size: 0.875rem;
+    color: var(--color-muted-foreground);
+  }
+
+  .widget-content {
+    font-size: 0.875rem;
+  }
+}
+
+/* ==========================================================================
+   Loader (pantalla de carga)
+   Usado en: components/layout/Loader.tsx (pantalla completa al cargar Datasets, etc.)
+   ========================================================================== */
+
+.loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.loader-svg {
+  width: 25vw;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.loader-title {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--foreground);
+  margin: 0;
+}
+
+.loader-bar {
+  fill: #1c2c54;
+  opacity: 0;
+  animation: loader-fadeIn 1.2s infinite;
+}
+
+.loader-b1 {
+  animation-delay: 0s;
+}
+
+.loader-b2 {
+  animation-delay: 0.15s;
+}
+
+.loader-b3 {
+  animation-delay: 0.3s;
+}
+
+.loader-b4 {
+  animation-delay: 0.45s;
+}
+
+.loader-b5 {
+  animation-delay: 0.6s;
+}
+
+.loader-b6 {
+  animation-delay: 0.75s;
+}
+
+@keyframes loader-fadeIn {
+  0% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   React Grid Layout (dragging + placeholder + resize handles)
+   Estilos para .react-draggable-dragging, .react-grid-placeholder y handles de resize.
+   ========================================================================== */
+/*
+.react-grid-item {
+  position: relative;
+}
+
+.react-grid-item:has(.custom-resize-handle:hover),
+.react-grid-item:has(.react-resizable-handle:hover) {
+  z-index: 10;
+}
+
+.react-grid-item .react-resizable-handle {
+  z-index: 20;
+  opacity: 0.8;
+}
+
+.react-grid-item:hover .react-resizable-handle,
+.react-grid-item .react-resizable-handle:hover {
+  opacity: 1;
+}
+
+.react-resizable-handle-s {
+  width: 40px;
+  height: 12px;
+  margin-left: -20px;
+  background-color: transparent;
+}
+
+.react-resizable-handle-s:hover {
+  background-color: hsl(var(--primary) / 0.15);
+}
+
+.custom-resize-handle {
+  position: absolute;
+  z-index: 30;
+  cursor: ns-resize;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.custom-resize-handle-s {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  margin: 0;
+  width: 100% !important;
+  margin-left: 0 !important;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: 4px 4px 0 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  box-shadow: 0 -2px 8px hsl(var(--primary) / 0.4);
+}
+
+.custom-resize-handle-s:hover {
+  filter: brightness(1.1);
+}
+
+.custom-resize-handle-label {
+  pointer-events: none;
+  user-select: none;
+}
+
+.react-draggable-dragging {
+  opacity: 0 !important;
+  cursor: grabbing !important;
+  transition: none !important;
+  box-shadow: none !important;
+}
+*/
+.react-grid-placeholder {
+  position: relative;
+  max-height: 100% !important;
+  min-height: 10px !important;
+
+  /* Placeholder minimalista y sutil */
+  background: rgba(248, 250, 252, 0.95) !important;
+  border: 1px dashed rgba(148, 163, 184, 0.95) !important;
+  /* slate-400 */
+  backdrop-filter: blur(2px);
+  border-radius: 0.6rem;
+  z-index: 0;
+  transition: transform 0.15s ease-out, left 0.15s ease-out, top 0.15s ease-out, width 0.15s ease-out, height 0.15s ease-out;
+}
+
+.react-grid-item.dropping {
+  background: rgba(248, 250, 252, 0.75) !important;
+  border: 1px dashed rgba(148, 163, 184, 0.6) !important;
+  border-radius: 0.6rem;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.react-grid-item.dropping::after {
+  content: "+";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  color: rgb(75 85 99);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   React Grid Layout / react-resizable handles (resize right + bottom)
+   Minimalistas para no mostrar esquina diagonal.
+   ========================================================================== */
+.react-grid-item .react-resizable-handle {
+  opacity: 0;
+  transition: opacity 120ms ease, background-color 120ms ease;
+  background-image: none !important;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background-color: rgba(148, 163, 184, 0.8) !important;
+}
+
+/* React-resizable default pinta una esquina diagonal via ::after.
+   Lo deshabilitamos para que SOLO se vea nuestro "bar" (resize handle custom). */
+.react-grid-item > .react-resizable-handle::after,
+.react-grid-item > .react-resizable-handle::before {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+}
+
+/* Asegura que la librería no fuerce opacity: 0 y luego hover. */
+.react-grid-item > .react-resizable-handle {
+  opacity: 0 !important;
+}
+.react-grid-item:hover > .react-resizable-handle,
+.react-grid-item > .react-resizable-handle:hover {
+  opacity: 0.9 !important;
+}
+
+/* Solo el handle hovered se oscurece */
+.react-grid-item > .react-resizable-handle.react-resizable-handle-e:hover,
+.react-grid-item > .react-resizable-handle.react-resizable-handle-s:hover {
+  background-color: rgba(71, 85, 105, 0.95) !important; /* slate-600 */
+}
+
+/* Nested container test: priorizamos handles por encima del contenido */
+.row-rgl-test-container .react-grid-item > .react-resizable-handle {
+  z-index: 60 !important;
+}
+
+ 
+/* ==========================================================================
+   Utilidades
+   no-scrollbar: Usado en ColumnConfigModal (cuerpo del modal scrolleable), evita mostrar la barra de scroll.
+   ========================================================================== */
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
